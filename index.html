@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lương hưu BHXH">
+<title>Tính lương hưu và BHXH một lần</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mute:light-dark(#5a5f68,#9aa1ad);--line:light-dark(#e3e5e9,#262b33);--card:light-dark(#f6f7f9,#161a21);--red:#e6261f;--blue:light-dark(#0a5cff,#4d8bff);--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--blue);padding-bottom:12px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--mute);font-size:17px}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.del{border:0;min-width:44px;padding:0;color:var(--mute);font-size:22px;line-height:1}
+button.del:hover{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:84px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
+.per{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr) 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.per .no{color:var(--blue)!important;font-weight:800;color:var(--blue);padding-bottom:10px}
+.per .mo{font-size:13px;color:var(--mute);grid-column:2/-1;margin-top:-4px}
+@media(max-width:700px){.per{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px}.per .typ{grid-column:2/3}.per .sal{grid-column:3/4}.per .del{grid-row:1;grid-column:4}}
+.warn{font-size:14px;color:var(--red)}
+.sum{background:var(--ink);color:var(--bg);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.sum .k{font-size:15px;opacity:.75}
+.big{font-size:clamp(34px,5.5vw,50px);font-weight:800;line-height:1.05;color:var(--amber);margin:4px 0 6px;overflow-wrap:anywhere}
+.big.b2{color:#7fb0ff}
+.words{font-size:14px;opacity:.85;font-style:italic;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);padding-top:14px}
+.stats b{display:block;font-size:20px;white-space:nowrap}
+.stats span{font-size:13px;opacity:.75}
+.hr{border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);margin:16px 0}
+.scale{margin-top:10px}
+.scale .tr{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.scale .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--amber)}
+.scale .tk{display:flex;justify-content:space-between;font-size:13px;opacity:.75;margin-top:4px}
+.formula{background:var(--card);border-left:8px solid var(--blue);border-radius:0 14px 14px 0;padding:16px 18px;margin-bottom:16px}
+.formula .eq{font-weight:800;font-size:clamp(16px,2.2vw,20px);line-height:1.35}
+.flist{list-style:none;padding:0;margin:10px 0 0}
+.flist li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.flist b{color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:3px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:800;border-top:3px solid var(--ink);border-bottom:0}
+td input{min-height:40px;padding:6px 8px;text-align:right;max-width:110px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.law{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.law div{border-top:6px solid var(--green);padding-top:10px}
+.law div:nth-child(2){border-color:var(--blue)}.law div:nth-child(3){border-color:var(--amber)}.law div:nth-child(4){border-color:var(--red)}.law div:nth-child(5){border-color:var(--ink)}
+.law p,.law li{font-size:15px}.law ul{padding-left:18px;margin:0}
+.note{font-size:14px;color:var(--mute)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);font-weight:400;padding:8px 0;border-bottom:1px solid var(--line);margin:0}.ck:last-child{border:0}.ck input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}.ok{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}
+.toast{color:var(--green);font-weight:600;font-size:15px}
+footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tfoot td.lab{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Tính lương hưu và BHXH một lần</h1>
+  <p class="lead">Nhập quá trình đóng BHXH theo lịch sử trên VssID. Công cụ tính mức bình quân tiền lương, tỷ lệ hưởng, lương hưu hằng tháng và số tiền BHXH một lần, kèm công thức và bảng chi tiết.</p>
+</div></header>
+
+<section class="band" style="padding-top:8px"><div class="wrap main">
+  <div>
+    <h2>Quá trình đóng BHXH</h2>
+    <div class="row" style="margin-bottom:14px">
+      <span class="note" style="font-weight:600">Giới tính</span>
+      <div class="seg" role="group" aria-label="Giới tính"><button type="button" id="gF">Nữ</button><button type="button" id="gM">Nam</button></div>
+    </div>
+    <details class="box" id="pasteBox">
+      <summary style="cursor:pointer;font-weight:600;min-height:28px">Dán lịch sử từ VssID</summary>
+      <p class="note" style="margin-top:8px">Sao chép bảng “Quá trình tham gia” trên VssID hoặc trang BHXH, dán vào đây. Mỗi dòng cần có từ tháng, đến tháng (dạng 01/2020) và mức lương đóng. Dòng chỉ có hệ số lương (ví dụ 3,33 và phụ cấp 0,4) được hiểu là lương Nhà nước, cộng các hệ số lại.</p>
+      <label for="paste">Nội dung dán</label>
+      <textarea id="paste" placeholder="01/2014  06/2019  Công ty TNHH A  Kế toán  6.200.000"></textarea>
+      <div class="row" style="margin-top:8px"><button class="pri" type="button" id="doPaste">Đọc và thay danh sách</button><span class="warn" id="pasteMsg"></span></div>
+    </details>
+    <div id="pers"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="pri" id="add" type="button">+ Thêm giai đoạn</button>
+      <button id="undo" type="button" hidden>Hoàn tác</button>
+      <button id="reset" type="button">Xóa hết</button>
+    </div>
+    <p class="note" id="sample" style="margin-top:8px">Số liệu mẫu để minh họa — thay bằng lịch sử đóng của người lao động.</p>
+    <details class="box" style="margin-top:14px" id="nnBox">
+      <summary style="cursor:pointer;font-weight:600;min-height:28px">Thông số lương Nhà nước</summary>
+      <p style="margin:10px 0 4px"><b>Mức tham chiếu tại thời điểm hưởng: 2.530.000 đ</b> — bằng lương cơ sở hiện hành; dùng tính lại các tháng đóng lương Nhà nước trước 2016.</p>
+      <p class="note" style="margin:0 0 6px">Lương cơ sở theo thời kỳ, dùng cho tháng đóng từ 2016:</p>
+      <div class="scroll" style="margin-bottom:12px"><table><thead><tr><th>Từ tháng</th><th class="n">Lương cơ sở</th><th>Văn bản</th></tr></thead><tbody id="lcsT"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Bắt đầu tham gia BHXH</th><th class="n">Bình quân lương NN</th></tr></thead><tbody id="nnRules"></tbody></table></div>
+    </details>
+    <div class="box" style="margin-top:14px"><h3>Tháng lẻ khi tính tỷ lệ lương hưu</h3><p class="note" style="margin:0">Tháng lẻ từ 1 đến 6 tháng tính là nửa năm, từ 7 đến 11 tháng tính là một năm.</p></div>
+    <div class="box">
+      <h3>Nghỉ hưu trước tuổi do suy giảm khả năng lao động</h3>
+      <label for="early">Số tháng nghỉ hưu trước tuổi (để trống nếu nghỉ đúng tuổi)</label>
+      <input id="early" inputmode="numeric" placeholder="0">
+      <p class="note" style="margin:6px 0 0">Giảm 2% cho mỗi năm nghỉ trước tuổi; phần lẻ dưới 6 tháng không giảm, từ đủ 6 tháng đến dưới 12 tháng giảm 1%.</p>
+    </div>
+    <div class="box">
+      <h3>Đóng tiếp sau khi đủ tuổi nghỉ hưu</h3>
+      <label for="age">Tháng, năm đủ tuổi nghỉ hưu (MM/YYYY)</label>
+      <input id="age" inputmode="numeric" placeholder="Để trống nếu không đóng tiếp sau khi đủ tuổi">
+      <p class="note" style="margin:6px 0 0">Dùng tính trợ cấp một lần khi nghỉ hưu: năm đóng vượt trước khi đủ tuổi được 0,5 lần bình quân, năm đóng vượt sau khi đủ tuổi được 2 lần.</p>
+    </div>
+    <div class="box">
+      <h3>Lương hưu thấp nhất</h3>
+      <label class="ck" style="padding:0"><input type="checkbox" id="grp"> Người lao động thuộc nhóm đối tượng được bảo đảm mức lương hưu thấp nhất theo khoản 11 Điều 141 Luật BHXH</label>
+      <p class="note" style="margin:6px 0 0">Công cụ tự kiểm tra hai điều kiện còn lại: tham gia BHXH trước 01/7/2025 và có từ đủ 20 năm đóng BHXH bắt buộc.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="sum" aria-live="polite">
+      <div class="k">Lương hưu hằng tháng</div>
+      <div class="big" id="pension">0 đ</div>
+      <div class="words" id="pWords"></div>
+      <div class="scale"><div class="tr"><div class="fill" id="fill"></div></div><div class="tk"><span>0%</span><span id="rateTxt">Tỷ lệ hưởng</span><span>75%</span></div></div>
+      <div class="stats">
+        <div><b id="sAvg">0</b><span>Bình quân tiền lương (đ)</span></div>
+        <div><b id="sTime">0</b><span>Thời gian đóng</span></div>
+        <div><b id="sExtra">0</b><span>Trợ cấp 1 lần khi nghỉ hưu (đ)</span></div>
+      </div>
+      <div class="hr"></div>
+      <div class="k">Nếu nhận BHXH một lần</div>
+      <div class="big b2" id="once">0 đ</div>
+      <div class="words" id="oWords"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Có được rút BHXH một lần không?</h2>
+  <p class="note">Từ 01/7/2025 (Luật BHXH 41/2024/QH15), nghỉ việc đủ 12 tháng không còn là điều kiện chung để rút BHXH một lần. Đánh dấu các tình huống đúng với người lao động.</p>
+  <div class="cols">
+    <div class="box" id="conds" style="margin:0"></div>
+    <div><div class="formula" id="verdict" style="margin:0"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap cols">
+  <div>
+    <h2>Công thức lương hưu</h2>
+    <div class="formula" style="background:var(--bg)">
+      <div class="eq">Lương hưu = Tỷ lệ hưởng × Mức bình quân tiền lương</div>
+      <ul class="flist" id="fP"></ul>
+    </div>
+  </div>
+  <div>
+    <h2>Công thức BHXH một lần</h2>
+    <div class="formula" style="background:var(--bg);border-color:var(--red)">
+      <div class="eq">= 1,5 tháng × năm đóng trước 2014 + 2 tháng × năm đóng từ 2014, nhân với Mức bình quân tiền lương</div>
+      <ul class="flist" id="fO"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <h2 style="margin:0">Mức bình quân tiền lương theo năm</h2>
+    <div class="row"><span class="toast" id="toast"></span><button id="copy" type="button">Sao chép sang Excel</button></div>
+  </div>
+  <p class="note">Hệ số điều chỉnh tiền lương đã đóng BHXH của từng năm, theo văn bản áp dụng cho năm hưởng (năm 2026: Công văn 340/BHXH-CSXH ngày 03/02/2026). Bảng 2026 áp dụng cho người hưởng lương do doanh nghiệp quyết định (Nghị định 158/2025/NĐ-CP). <span id="hsSrc" style="font-weight:600"></span></p>
+  <details class="box" id="hsBox">
+    <summary style="cursor:pointer;font-weight:600;min-height:28px">Đổi bảng hệ số</summary>
+    <div class="row" style="margin-top:10px"><button class="pri" type="button" id="hs26">Dùng bảng năm 2026 (Công văn 340/BHXH-CSXH)</button></div>
+    <p class="note" style="margin-top:10px">Hoặc dán bảng hệ số của năm khác:</p>
+    <p class="note" style="margin-top:8px">Sao chép bảng hệ số trong công văn và dán vào đây. Mỗi dòng gồm năm và hệ số (ví dụ “2010  1,98”); dòng “Trước 1995” áp dụng cho mọi năm trước 1995. Nếu bảng có hai cột tiền lương và thu nhập, công cụ lấy cột tiền lương.</p>
+    <label for="hsPaste">Bảng hệ số</label>
+    <textarea id="hsPaste" placeholder="Trước 1995  5,81&#10;1995  4,91&#10;1996  4,65"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" type="button" id="hsDo">Áp dụng bảng hệ số</button><button type="button" id="hsClear">Đặt lại về 1</button><span class="note" id="hsMsg"></span></div>
+  </details>
+  <div class="scroll">
+    <table class="stack" id="tbl">
+      <thead><tr><th>Năm</th><th>Loại lương</th><th class="n">Số tháng đóng</th><th class="n">Tháng tính bình quân</th><th class="n">Tổng lương tính bình quân</th><th class="n">Hệ số điều chỉnh</th><th class="n">Sau điều chỉnh</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>Căn cứ và lưu ý khi áp dụng</h2>
+  <div class="law">
+    <div><h3>Lương hưu</h3><p>Điều 64, 66, 68, 72 Luật BHXH 41/2024/QH15, sửa đổi bởi Luật 53/2026/QH16 (hiệu lực 01/3/2027); Điều 13 Nghị định 158/2025/NĐ-CP. Cần đủ 15 năm đóng. Nữ: 15 năm = 45%, thêm mỗi năm 2%. Nam: 15 năm = 40%, thêm mỗi năm 1% (16 năm 41% … 19 năm 44%); từ 20 năm = 45%, sau đó mỗi năm 2%. Tối đa 75%.</p></div>
+    <div><h3>BHXH một lần</h3><p>Điều 70 Luật BHXH 41/2024/QH15. Người bắt đầu đóng từ 01/7/2025 chỉ được rút một lần khi thuộc các trường hợp đặc biệt: đủ tuổi nghỉ hưu mà chưa đủ 15 năm, định cư nước ngoài, bệnh hiểm nghèo, suy giảm khả năng lao động từ 81%, lực lượng vũ trang. Người đóng trước 01/7/2025 được thêm trường hợp nghỉ 12 tháng và đóng chưa đủ 20 năm. 1,5 tháng bình quân cho mỗi năm đóng trước 2014, 2 tháng cho mỗi năm từ 2014. Đóng chưa đủ 1 năm: bằng số tiền đã đóng (22% tiền lương), tối đa 2 tháng bình quân.</p></div>
+    <div><h3>Quy ước tính trong công cụ</h3><ul><li>Tỷ lệ lương hưu: tháng lẻ 1–6 tháng tính nửa năm, 7–11 tháng tính một năm.</li><li>BHXH một lần: tháng lẻ trước 2014 chuyển sang giai đoạn từ 2014 (Điều 70 khoản 3 điểm a); tháng lẻ 1–6 tháng tính nửa năm, 7–11 tháng tính một năm.</li><li>Nghỉ hưu trước tuổi (khoản 3 Điều 66): giảm 2% mỗi năm; phần lẻ dưới 6 tháng không giảm, từ đủ 6 tháng đến dưới 12 tháng giảm 1%.</li><li>Trợ cấp một lần khi nghỉ hưu (Điều 68): mỗi năm đóng vượt mức hưởng 75% (nữ 30 năm, nam 35 năm) được 0,5 lần bình quân; năm đóng vượt sau khi đủ tuổi nghỉ hưu được 2 lần. Tháng lẻ trước khi đủ tuổi chuyển sang giai đoạn sau (Luật 53/2026/QH16, từ 01/3/2027).</li><li>Lương hưu thấp nhất (khoản 11 Điều 141, được Luật 53/2026/QH16 làm rõ): bằng mức tham chiếu 2.530.000 đ khi đủ đồng thời 3 điều kiện: thuộc nhóm đối tượng luật quy định, tham gia BHXH trước 01/7/2025, có từ đủ 20 năm đóng BHXH bắt buộc.</li></ul></div>
+    <div><h3>Lương Nhà nước và kết hợp</h3><p>Điều 72 Luật BHXH 41/2024/QH15. Lương Nhà nước tính bình quân theo số năm cuối tương ứng thời điểm bắt đầu tham gia BHXH (5, 6, 8, 10, 15, 20 năm cuối, hoặc toàn bộ nếu từ 2025). Tháng đóng trước 2016 tính lại theo mức tham chiếu tại thời điểm hưởng (2.530.000 đ, bằng lương cơ sở từ 01/7/2026 theo Nghị định 161/2026/NĐ-CP); từ 2016 điều chỉnh theo chỉ số giá tiêu dùng. Có cả hai loại lương: bình quân chung theo số tháng của từng loại.</p></div>
+    <div><h3>Công cụ chưa xử lý</h3><p>BHXH tự nguyện có hỗ trợ của Nhà nước, trợ cấp hằng tháng cho người đủ tuổi chưa đủ 15 năm, và các khoản điều chỉnh lương hưu sau khi nghỉ.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Kết quả dùng để tham khảo và đối chiếu với quyết định hưởng của cơ quan BHXH. Dữ liệu chỉ lưu trên trình duyệt của máy này. Công cụ chạy hoàn toàn trên máy, không cần mạng.</div></footer>
+
+<script>
+{
+const KEY='bhxh-v1';
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const digits=s=>Number(String(s).replace(/\D/g,''))||0;
+const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:0};
+const mstr=k=>k==null?'chưa có':String(k%12+1).padStart(2,'0')+'/'+Math.floor(k/12);
+const pct=v=>String(+v.toFixed(2)).replace('.',',')+'%';
+const yrs=m=>{const y=Math.floor(m/12),r=m%12;return (y?y+' năm':'')+(y&&r?' ':'')+(r?r+' tháng':'')||'0 tháng'};
+const half=m=>{const y=Math.floor(m/12),r=m%12;return y+(r===0?0:r<=6?.5:1)};
+const vn=n=>String(n).replace('.',',');
+
+
+const HS2026={pre:'5,81',1995:'4,91',1996:'4,65',1997:'4,50',1998:'4,18',1999:'4,01',2000:'4,07',2001:'4,09',2002:'3,94',2003:'3,81',2004:'3,54',2005:'3,27',2006:'3,05',2007:'2,81',2008:'2,29',2009:'2,14',2010:'1,96',2011:'1,65',2012:'1,51',2013:'1,42',2014:'1,36',2015:'1,36',2016:'1,32',2017:'1,28',2018:'1,23',2019:'1,20',2020:'1,16',2021:'1,14',2022:'1,11',2023:'1,07',2024:'1,03',2025:'1,00',2026:'1,00'};
+const SRC2026='Đang dùng bảng hệ số năm 2026 theo Công văn 340/BHXH-CSXH ngày 03/02/2026.';
+const SAMPLE={g:'F',early:'',hs:{...HS2026},hsSrc:SRC2026,ck:{},sample:true,pers:[
+ {from:'03/2010',to:'12/2013',sal:4500000},
+ {from:'01/2014',to:'06/2019',sal:6200000},
+ {from:'07/2019',to:'12/2025',sal:8500000},
+ {from:'01/2026',to:'11/2026',sal:9800000}]};
+let st=JSON.parse(JSON.stringify(SAMPLE));
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.pers))st=s}catch(e){}
+st.ck=st.ck||{};
+if(!st.hsSrc&&!Object.keys(st.hs||{}).length){st.hs={...HS2026};st.hsSrc=SRC2026}
+let undo=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const so=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+function ba(n,full){const t=Math.floor(n/100),c=Math.floor(n%100/10),d=n%10,r=[];
+ if(full||t)r.push(so[t]+' trăm');
+ if(c>1){r.push(so[c]+' mươi');if(d===1)r.push('mốt');else if(d===5)r.push('lăm');else if(d)r.push(so[d])}
+ else if(c===1){r.push('mười');if(d===5)r.push('lăm');else if(d)r.push(so[d])}
+ else if(d){if(full||t)r.push('linh');r.push(so[d])}
+ return r.join(' ')}
+function chu(n){n=Math.round(n);if(!n)return 'Không đồng.';const g=[],u=['','nghìn','triệu','tỷ','nghìn tỷ'];
+ while(n>0){g.push(n%1000);n=Math.floor(n/1000)}const o=[];
+ for(let i=g.length-1;i>=0;i--){if(!g[i])continue;o.push(ba(g[i],i<g.length-1)+(u[i]?' '+u[i]:''))}
+ const s=o.join(' ');return s[0].toUpperCase()+s.slice(1)+' đồng.'}
+
+const pm=s=>{const m=/^(\d{1,2})\/(\d{4})$/.exec(String(s).trim());if(!m||+m[1]<1||+m[1]>12)return null;return +m[2]*12+(+m[1]-1)};
+
+const NN_RULES=[[1995,5],[2001,6],[2007,8],[2016,10],[2020,15],[2025,20],[1e9,0]];
+const LCS=[['01/2016',1150000,'NĐ 66/2013/NĐ-CP'],['05/2016',1210000,'NĐ 47/2016/NĐ-CP'],['07/2017',1300000,'NĐ 47/2017/NĐ-CP'],['07/2018',1390000,'NĐ 72/2018/NĐ-CP'],['07/2019',1490000,'NĐ 38/2019/NĐ-CP'],['07/2023',1800000,'NĐ 24/2023/NĐ-CP'],['07/2024',2340000,'NĐ 73/2024/NĐ-CP'],['07/2026',2530000,'NĐ 161/2026/NĐ-CP']];
+const MTC=2530000;
+function lcsList(){return LCS.map(x=>({k:pm(x[0]),v:x[1]}))}
+function compute(){
+  const ms=[],seen=new Set(),warns=[];let dup=0;
+  const L=lcsList(),mtc=MTC;
+  const lcsAt=k=>{let v=0;for(const x of L)if(x.k<=k)v=x.v;return v};
+  const hsY=y=>num(st.hs[y]??(y<1995?st.hs.pre:undefined)??1)||1;
+  st.pers.forEach((p,i)=>{
+    const a=pm(p.from),b=pm(p.to),nn=p.t==='NN',co=num(p.co);
+    if(a==null||b==null){p._m=0;if(p.from||p.to)warns[i]='Nhập tháng theo dạng MM/YYYY, ví dụ 03/2015.';return}
+    if(b<a){p._m=0;warns[i]='Đến tháng phải sau hoặc bằng từ tháng.';return}
+    p._m=b-a+1;
+    for(let k=a;k<=b;k++){if(seen.has(k))dup++;seen.add(k);const y=Math.floor(k/12);
+      let sal,h,how;
+      if(nn){if(k<2016*12){sal=co*mtc;h=1;how='MTC'}else{const l=lcsAt(k);sal=co*l;h=hsY(y);how='LCS';if(!l)warns[i]='Chưa có lương cơ sở cho tháng '+(k%12+1)+'/'+y+'.'}}
+      else{sal=p.sal;h=hsY(y);how=''}
+      ms.push({k,y,nn,sal,h,adj:sal*h,how})}
+  });
+  ms.sort((a,b)=>a.k-b.k);
+  const M=ms.length,first=M?ms[0].k:null,fy=first==null?null:Math.floor(first/12);
+  const N=fy==null?0:NN_RULES.find(r=>fy<r[0])[1];
+  const nnAll=ms.filter(x=>x.nn),dn=ms.filter(x=>!x.nn),TNN=nnAll.length,TDN=dn.length;
+  const win=N&&TNN>N*12?nnAll.slice(-N*12):nnAll;
+  win.forEach(x=>x.inAvg=true);dn.forEach(x=>x.inAvg=true);
+  const sumA=a=>a.reduce((t,x)=>t+x.adj,0),sumS=a=>a.reduce((t,x)=>t+x.sal,0);
+  const avgNN=win.length?sumA(win)/win.length:0,avgDN=TDN?sumA(dn)/TDN:0;
+  const avg=M?(TNN*avgNN+TDN*avgDN)/M:0;
+  const map={};
+  ms.forEach(x=>{const key=x.y+(x.nn?'N':'D');const o=map[key]||(map[key]={y:x.y,nn:x.nn,m:0,u:0,sum:0,adj:0,how:new Set()});o.m++;if(x.inAvg){o.u++;o.sum+=x.sal;o.adj+=x.adj;if(x.how)o.how.add(x.how)}});
+  const rows=Object.values(map).sort((a,b)=>a.y-b.y||(a.nn?1:-1)).map(o=>({...o,h:o.nn&&o.y<2016?null:hsY(o.y),mtcOnly:o.nn&&o.y<2016}));
+  const S=sumS(win)+sumS(dn),SA=sumA(win)+sumA(dn),SAall=sumA(ms);
+  const pre=ms.filter(x=>x.y<2014).length;
+  const g=st.g,Y=Math.floor(M/12),Rm=M%12,male20=g==='M'&&Y<20;
+  const E=half(M);
+  let rate=0,eligible=Y>=15;
+  if(eligible){rate=g==='F'?45+2*(E-15):E>=20?45+2*(E-20):40+(E-15);rate=Math.min(75,rate)}
+  const em=digits(st.early),eRed=em?Math.floor(em/12)*2+(em%12>=6?1:0):0;
+  const fRate=eligible?Math.max(0,rate-eRed):0;
+  const pCalc=Math.round(avg*fRate/100);
+  const before07=first!=null&&first<2025*12+6,minOK=eligible&&before07&&M>=240,minApply=minOK&&st.grp&&pCalc<MTC;
+  const pension=minApply?MTC:pCalc;
+  const cap=g==='F'?30:35,over=Math.max(0,M-cap*12),ageK=pm(st.age||'');
+  const ex=ms.slice(cap*12),exB=ageK==null?ex.length:ex.filter(x=>x.k<=ageK).length,exA=ex.length-exB;
+  let exBY,exAY,exMoved=0;
+  if(exA>0){exBY=Math.floor(exB/12);exMoved=exB%12;exAY=half(exA+exMoved)}else{exBY=half(exB);exAY=0}
+  const overY=exBY+exAY,extra=Math.round((exBY*.5+exAY*2)*avg);
+  const preY=Math.floor(pre/12),moved=pre%12,post=M-pre+moved,postY=half(post);
+  let once,onceNote='';
+  if(M<12){const paid=SAall*.22;once=Math.round(Math.min(paid,2*avg));onceNote=`Đóng chưa đủ 1 năm: số đã đóng 22% × ${fmt(SAall)} = ${fmt(paid)} đ, tối đa 2 × ${fmt(avg)} = ${fmt(2*avg)} đ`}
+  else once=Math.round((1.5*preY+2*postY)*avg);
+  return {pCalc,before07,minOK,minApply,exB,exA,exBY,exAY,exMoved,ageK,Y,Rm,male20,rows,M,S,SA,avg,avgNN,avgDN,TNN,TDN,N,first,win:win.length,mtc,E,rate,eligible,em,eRed,fRate,pension,cap,over,overY,extra,pre,preY,moved,post,postY,once,onceNote,dup,warns};
+}
+
+function renderPers(){
+  $('pers').innerHTML=st.pers.map((p,i)=>`
+  <div class="per" data-i="${i}">
+    <span class="no">${i+1}</span>
+    <div><label for="fr${i}">Từ tháng</label><input id="fr${i}" data-f="from" inputmode="numeric" placeholder="MM/YYYY" value="${esc(p.from)}"></div>
+    <div><label for="to${i}">Đến tháng</label><input id="to${i}" data-f="to" inputmode="numeric" placeholder="MM/YYYY" value="${esc(p.to)}"></div>
+    <div class="typ"><label for="ty${i}">Loại lương</label><select id="ty${i}" data-f="t"><option value="DN"${p.t!=='NN'?' selected':''}>Lương DN</option><option value="NN"${p.t==='NN'?' selected':''}>Lương NN</option></select></div>
+    ${p.t==='NN'?`<div class="sal"><label for="co${i}">Hệ số lương + PC</label><input id="co${i}" data-f="co" inputmode="decimal" placeholder="2,34" value="${esc(p.co||'')}"></div>`
+    :`<div class="sal"><label for="sl${i}">Mức lương đóng (đ/tháng)</label><input id="sl${i}" data-f="sal" inputmode="numeric" placeholder="0" value="${p.sal?fmt(p.sal):''}"></div>`}
+    <button class="del" type="button" data-del="${i}" aria-label="Xóa giai đoạn ${i+1}">×</button>
+    <div class="mo" id="mo${i}"></div>
+  </div>`).join('');
+  $('sample').hidden=!st.sample;$('undo').hidden=!undo;
+  $('gF').setAttribute('aria-pressed',st.g==='F');$('gM').setAttribute('aria-pressed',st.g==='M');
+  $('early').value=st.early||'';$('age').value=st.age||'';$('grp').checked=!!st.grp;
+}
+
+function render(){
+  const r=compute();
+  st.pers.forEach((p,i)=>{const el=$('mo'+i);if(!el)return;
+    el.textContent=r.warns[i]||(p._m?yrs(p._m)+(p.t==='NN'?(p.co?' × hệ số '+p.co:''):(p.sal?' × '+fmt(p.sal)+' đ':'')):'');
+    el.style.color=r.warns[i]?'var(--red)':''});
+  $('pension').textContent=r.eligible?fmt(r.pension)+' đ':'Chưa đủ 15 năm';
+  $('pWords').textContent=r.eligible?'Bằng chữ: '+chu(r.pension):`Mới đóng ${yrs(r.M)}, cần thêm ${yrs(15*12-r.M)} để đủ điều kiện hưởng lương hưu.`;
+  $('fill').style.width=(r.fRate/75*100)+'%';
+  $('rateTxt').textContent='Tỷ lệ hưởng '+pct(r.fRate);
+  $('sAvg').textContent=fmt(r.avg);
+  $('sTime').textContent=yrs(r.M);
+  $('sExtra').textContent=fmt(r.extra);
+  $('once').textContent=fmt(r.once)+' đ';
+  $('oWords').textContent='Bằng chữ: '+chu(r.once);
+
+  const g=st.g==='F'?'Nữ':'Nam';
+  const fp=[
+    `Thời gian đóng: <b>${yrs(r.M)}</b>, tính tỷ lệ theo <b>${vn(r.E)} năm</b>`+(r.Rm?` (tháng lẻ ${r.Rm} tháng tính ${r.Rm<=6?'nửa năm':'một năm'})`:''),
+    ...(r.TNN?[
+      `Bắt đầu tham gia BHXH: <b>${mstr(r.first)}</b> → lương Nhà nước tính bình quân <b>${r.N?r.N+' năm cuối':'toàn bộ thời gian'}</b> (${r.win} trong ${r.TNN} tháng)`,
+      `Bình quân lương Nhà nước = <b>${fmt(r.avgNN)} đ</b>`+(r.TDN?` · Bình quân lương doanh nghiệp = ${fmt(r.TDN?r.avgDN*r.TDN:0)} ÷ ${r.TDN} = <b>${fmt(r.avgDN)} đ</b>`:''),
+      r.TDN?`Bình quân chung = (${r.TNN} × ${fmt(r.avgNN)} + ${r.TDN} × ${fmt(r.avgDN)}) ÷ ${r.M} = <b>${fmt(r.avg)} đ</b>`:`Mức bình quân tiền lương = <b>${fmt(r.avg)} đ</b>`
+    ]:[`Mức bình quân tiền lương = ${fmt(r.SA)} ÷ ${r.M} tháng = <b>${fmt(r.avg)} đ</b>`])
+  ];
+  if(r.eligible){
+    fp.push(st.g==='F'?`${g}: 45% + 2% × (${vn(r.E)} − 15) = <b>${pct(r.rate)}</b>${r.rate===75?' (tối đa)':''}`
+      :r.E>=20?`${g}: 45% + 2% × (${vn(r.E)} − 20) = <b>${pct(r.rate)}</b>${r.rate===75?' (tối đa)':''}`:`${g}: 40% + 1% × (${vn(r.E)} − 15) = <b>${pct(r.rate)}</b>`);
+    if(r.em)fp.push(`Nghỉ hưu trước tuổi ${yrs(r.em)}: giảm <b>${r.eRed}%</b> → tỷ lệ hưởng ${pct(r.fRate)}`);
+    fp.push(`Lương hưu = ${pct(r.fRate)} × ${fmt(r.avg)} = <b>${fmt(r.pCalc)} đ/tháng</b>`);
+    if(r.minApply)fp.push(`Thấp hơn mức tham chiếu, đủ 3 điều kiện của khoản 11 Điều 141 → lương hưu bằng <b>${fmt(MTC)} đ/tháng</b>`);
+    else if(r.minOK&&!st.grp&&r.pCalc<MTC)fp.push(`Thấp hơn mức tham chiếu ${fmt(MTC)} đ: nếu thuộc nhóm đối tượng của khoản 11 Điều 141 thì được nâng lên mức này (đánh dấu ở ô “Lương hưu thấp nhất”).`);
+    else if(r.pCalc<MTC&&!r.minOK)fp.push(`Thấp hơn mức tham chiếu nhưng chưa đủ điều kiện bảo đảm mức thấp nhất (${!r.before07?'tham gia BHXH từ 01/7/2025':'chưa đủ 20 năm đóng'}).`);
+    if(r.over>0){
+      fp.push(`Đóng vượt mức hưởng 75% (${r.cap} năm): ${yrs(r.over)}`+(r.exA?` — trước khi đủ tuổi ${yrs(r.exB)}, sau khi đủ tuổi ${yrs(r.exA)}`+(r.exMoved?`; chuyển ${r.exMoved} tháng lẻ sang giai đoạn sau`:''):''));
+      fp.push(`Trợ cấp một lần khi nghỉ hưu = (${vn(r.exBY)} năm × 0,5`+(r.exA?` + ${vn(r.exAY)} năm × 2`:'')+`) × ${fmt(r.avg)} = <b>${fmt(r.extra)} đ</b>`);
+    }else fp.push(`Chưa vượt ${r.cap} năm nên không có trợ cấp một lần khi nghỉ hưu`);
+  }else fp.push(`Chưa đủ 15 năm đóng nên chưa đủ điều kiện hưởng lương hưu.`);
+  $('fP').innerHTML=fp.map(x=>`<li>${x}</li>`).join('');
+
+  const fo=[];
+  if(r.M<12)fo.push(r.onceNote+` → <b>${fmt(r.once)} đ</b>`);
+  else{
+    fo.push(`Trước 2014: ${yrs(r.pre)} → tính <b>${r.preY} năm</b>${r.moved?`, chuyển ${r.moved} tháng lẻ sang giai đoạn từ 2014`:''}`);
+    fo.push(`Từ 2014: ${yrs(r.post)} → tính <b>${vn(r.postY)} năm</b>`);
+    fo.push(`(1,5 × ${r.preY} + 2 × ${vn(r.postY)}) = ${vn(+(1.5*r.preY+2*r.postY).toFixed(2))} tháng × ${fmt(r.avg)} = <b>${fmt(r.once)} đ</b>`);
+  }
+  if(r.dup)fo.push(`<span style="color:var(--red)">Có ${r.dup} tháng bị trùng giữa các giai đoạn — kiểm tra lại.</span>`);
+  $('fO').innerHTML=fo.map(x=>`<li>${x}</li>`).join('');
+
+  const hin=x=>x.mtcOnly?'<span class="note">Theo mức tham chiếu</span>':`<input data-y="${x.y}" inputmode="decimal" aria-label="Hệ số năm ${x.y}" value="${esc(st.hs[x.y]??(x.y<1995?st.hs.pre:undefined)??'1')}">`;
+  $('tbl').tBodies[0].innerHTML=r.rows.map(x=>`<tr><td>${x.y}</td><td>${x.nn?'Nhà nước':'Doanh nghiệp'}</td><td class="n">${x.m}</td><td class="n">${x.u}</td><td class="n">${fmt(x.sum)}</td><td class="n">${hin(x)}</td><td class="n">${fmt(x.adj)}</td></tr>`).join('')||'<tr><td colspan="7">Chưa có giai đoạn hợp lệ.</td></tr>';
+  $('tbl').tFoot.innerHTML=`<tr><td class="lab" colspan="2">Cộng</td><td class="n" data-l="Tổng số tháng">${r.M}</td><td class="n" data-l="Tháng tính BQ">${r.win+r.TDN}</td><td class="n" data-l="Tổng lương">${fmt(r.S)}</td><td class="lab"></td><td class="n" data-l="Sau điều chỉnh">${fmt(r.SA)}</td></tr><tr><td class="lab" colspan="6">Mức bình quân tiền lương</td><td class="n" data-l="Bình quân">${fmt(r.avg)}</td></tr>`;
+  $('nnRules').innerHTML=[['Trước 01/01/1995','5 năm cuối',5],['01/01/1995 – 31/12/2000','6 năm cuối',6],['01/01/2001 – 31/12/2006','8 năm cuối',8],['01/01/2007 – 31/12/2015','10 năm cuối',10],['01/01/2016 – 31/12/2019','15 năm cuối',15],['01/01/2020 – 31/12/2024','20 năm cuối',20],['Từ 01/01/2025','Toàn bộ thời gian',0]].map(a=>`<tr${r.M&&a[2]===r.N?' style="font-weight:800;color:var(--blue)"':''}><td>${a[0]}</td><td class="n">${a[1]}</td></tr>`).join('');
+  verdict(r);
+  $('hsSrc').textContent=st.hsSrc||'';
+  save();
+  return r;
+}
+
+
+const CONDS=[
+ {k:'age',t:'Đã đủ tuổi nghỉ hưu, chưa đủ 15 năm đóng và không tiếp tục tham gia BHXH'},
+ {k:'abroad',t:'Ra nước ngoài để định cư'},
+ {k:'ill',t:'Đang mắc bệnh ung thư, bại liệt, xơ gan mất bù, lao nặng, AIDS hoặc bệnh, tình trạng khác theo danh mục của Bộ Y tế'},
+ {k:'dis',t:'Suy giảm khả năng lao động từ 81% trở lên, hoặc khuyết tật đặc biệt nặng'},
+ {k:'army',t:'Thuộc lực lượng vũ trang, phục viên, xuất ngũ, thôi việc mà không đủ điều kiện hưởng lương hưu'},
+ {k:'gap',t:'Đã 12 tháng không đóng BHXH bắt buộc và không tham gia BHXH tự nguyện'}
+];
+function renderConds(){
+  $('conds').innerHTML=CONDS.map(c=>`<label class="ck"><input type="checkbox" id="ck-${c.k}" data-ck="${c.k}"${st.ck[c.k]?' checked':''}> ${c.t}</label>`).join('');
+}
+function verdict(r){
+  const starts=st.pers.map(p=>pm(p.from)).filter(v=>v!=null),first=starts.length?Math.min(...starts):null;
+  const cut=2025*12+6,before=first!=null&&first<cut;
+  const fs=first==null?'chưa có':String(first%12+1).padStart(2,'0')+'/'+Math.floor(first/12);
+  const c=st.ck,ok=[],no=[];
+  if(c.age){if(r.M<180)ok.push('Đủ tuổi nghỉ hưu, chưa đủ 15 năm đóng.');else no.push(`Đã đóng ${yrs(r.M)} (đủ 15 năm) nên hưởng lương hưu, không thuộc trường hợp rút một lần vì đủ tuổi.`)}
+  if(c.abroad)ok.push('Ra nước ngoài để định cư.');
+  if(c.ill)ok.push('Mắc bệnh thuộc danh mục.');
+  if(c.dis)ok.push('Suy giảm khả năng lao động từ 81% hoặc khuyết tật đặc biệt nặng.');
+  if(c.army)ok.push('Lực lượng vũ trang không đủ điều kiện hưởng lương hưu.');
+  if(c.gap){
+    if(!before)no.push(`Bắt đầu đóng từ ${fs}, không trước 01/7/2025, nên nghỉ 12 tháng không được rút một lần.`);
+    else if(r.M>=240)no.push(`Đã đóng ${yrs(r.M)} (đủ 20 năm) nên nghỉ 12 tháng không được rút một lần.`);
+    else ok.push(`Có thời gian đóng trước 01/7/2025 (bắt đầu ${fs}), đóng ${yrs(r.M)} chưa đủ 20 năm, đã nghỉ 12 tháng.`);
+  }
+  let h;
+  if(ok.length)h=`<div class="ok" style="font-size:20px">Đủ điều kiện rút BHXH một lần</div><ul class="flist">${ok.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  else if(no.length||Object.values(c).some(Boolean))h=`<div class="no" style="font-size:20px">Chưa đủ điều kiện rút BHXH một lần</div>`;
+  else h=`<div style="font-weight:800;font-size:20px">Chưa chọn tình huống nào</div><p class="note" style="margin-top:6px">Đánh dấu tình huống bên cạnh để kiểm tra.</p>`;
+  if(no.length)h+=`<ul class="flist">${no.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  h+=`<ul class="flist"><li class="note">Bắt đầu đóng: ${fs} · Tổng thời gian đóng: ${yrs(r.M)}</li><li class="note">Rút một lần thì toàn bộ thời gian đã đóng không còn được cộng để tính lương hưu sau này. Có thể chọn bảo lưu thời gian đóng.</li></ul>`;
+  $('verdict').innerHTML=h;
+}
+$('conds').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;st.ck[k]=e.target.checked;render()});
+
+function parseHs(txt){
+  const out={},dec=/\d+[,.]\d{1,2}(?!\d)/g,yr=/(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)/g;
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    const ys=[...l.matchAll(yr)].map(m=>+m[1]);
+    let l2=l;
+    const pm2=/(tr(ư|u)ớc|truoc)(\s*năm)?\s*1995\D*?(\d+[,.]\d{1,2})(?!\d)/i.exec(l);
+    if(pm2){out.pre=pm2[4].replace('.',',');l2=l.replace(pm2[0],' ');ys.splice(ys.indexOf(1995),1)}
+    const ds=l2.replace(yr,' ').match(dec)||[];
+    if(ys.length>=3&&!ds.length&&i+1<lines.length){const nd=lines[i+1].match(dec)||[];
+      if(nd.length>=ys.length){ys.forEach((y,j)=>out[y]=nd[j].replace('.',','));i++;continue}}
+    if(ys.length>=1&&ds.length>=1){
+      if(ys.length>1&&ds.length>=ys.length*2){ys.forEach((y,j)=>out[y]=ds[j*2].replace('.',','))}
+      else if(ys.length>1&&ds.length===ys.length){ys.forEach((y,j)=>out[y]=ds[j].replace('.',','))}
+      else out[ys[0]]=ds[0].replace('.',',');
+    }
+  }
+  return out;
+}
+$('hsDo').addEventListener('click',()=>{
+  const o=parseHs($('hsPaste').value),n=Object.keys(o).length;
+  if(!n){$('hsMsg').style.color='var(--red)';$('hsMsg').textContent='Không đọc được dòng nào có năm và hệ số.';return}
+  st.hs=o;st.hsSrc=`Đã áp dụng bảng dán vào (${n} mốc).`;
+  const yrs=compute().rows.map(x=>x.y).filter(y=>o[y]==null&&!(y<1995&&o.pre!=null));
+  $('hsMsg').style.color=yrs.length?'var(--red)':'var(--green)';
+  $('hsMsg').textContent=`Đã đọc ${n} mốc.`+(yrs.length?` Chưa có hệ số cho năm ${yrs.join(', ')} — đang tính là 1.`:' Đủ hệ số cho mọi năm đóng.');
+  render();
+});
+$('hs26').addEventListener('click',()=>{st.hs={...HS2026};st.hsSrc=SRC2026;$('hsMsg').style.color='var(--green)';$('hsMsg').textContent='Đã áp dụng bảng năm 2026.';render()});
+$('hsClear').addEventListener('click',()=>{st.hs={};st.hsSrc='Chưa điều chỉnh (mọi hệ số bằng 1).';$('hsMsg').textContent='';render()});
+
+function slashify(el){let d=el.value.replace(/\D/g,'').slice(0,6);if(d.length>2)d=d.slice(0,2)+'/'+d.slice(2);if(el.value!==d)el.value=d;return d}
+
+$('pers').addEventListener('input',e=>{
+  const box=e.target.closest('.per');if(!box)return;const p=st.pers[+box.dataset.i],f=e.target.dataset.f;
+  st.sample=false;$('sample').hidden=true;
+  if(f==='sal'){p.sal=digits(e.target.value);e.target.value=p.sal?fmt(p.sal):''}
+  else if(f==='co'){p.co=e.target.value.replace(/[^\d,.]/g,'');e.target.value=p.co}
+  else if(f==='t'){p.t=e.target.value;renderPers();render();return}
+  else p[f]=slashify(e.target);
+  render();
+});
+$('pers').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  undo=JSON.parse(JSON.stringify(st.pers));st.pers.splice(+b.dataset.del,1);renderPers();render()});
+$('tbl').addEventListener('change',e=>{const y=e.target.dataset.y;if(!y)return;st.hs[y]=e.target.value.trim()||'1';st.hsSrc='Có hệ số nhập tay.';render()});
+$('add').addEventListener('click',()=>{const last=st.pers[st.pers.length-1];let from='';
+  const b=last&&pm(last.to);if(b!=null){const n=b+1;from=String(n%12+1).padStart(2,'0')+'/'+Math.floor(n/12)}
+  st.pers.push({from,to:'',t:last?.t||'DN',co:last?.co||'',sal:last?last.sal:0});undo=null;renderPers();render();$('to'+(st.pers.length-1)).focus()});
+$('undo').addEventListener('click',()=>{if(!undo)return;st.pers=undo;undo=null;renderPers();render()});
+$('reset').addEventListener('click',()=>{undo=JSON.parse(JSON.stringify(st.pers));st.pers=[{from:'',to:'',sal:0}];st.sample=false;renderPers();render()});
+$('gF').addEventListener('click',()=>{st.g='F';renderPers();render()});
+$('gM').addEventListener('click',()=>{st.g='M';renderPers();render()});
+$('lcsT').innerHTML=LCS.map(x=>`<tr><td>${x[0]}</td><td class="n">${fmt(x[1])}</td><td>${x[2]}</td></tr>`).join('');
+$('age').addEventListener('input',e=>{st.age=slashify(e.target);render()});
+$('grp').addEventListener('change',e=>{st.grp=e.target.checked;render()});
+$('early').addEventListener('input',e=>{st.early=e.target.value.replace(/\D/g,'');e.target.value=st.early;render()});
+$('doPaste').addEventListener('click',()=>{
+  const out=[],RX=/(?<![\d\/])(\d{1,2})\/(\d{4})(?![\d\/])/g;let skip=0;
+  for(const line of $('paste').value.split(/\r?\n/)){
+    const ds=[...line.matchAll(RX)].map(m=>m[1].padStart(2,'0')+'/'+m[2]).filter(d=>pm(d)!=null);
+    if(!ds.length)continue;
+    const rest=line.replace(/\d{1,2}\/\d{1,2}\/\d{4}/g,' ').replace(RX,' ');
+    const nums=[...rest.matchAll(/\d{1,3}(?:[.,\s]\d{3})+|\d{6,}/g)].map(m=>digits(m[0])).filter(v=>v>=100000);
+    if(!nums.length){const co=(rest.match(/(?<![\d.,])\d{1,2}[,.]\d{1,3}(?![\d.,])/g)||[]).map(v=>num(v)).filter(v=>v>0&&v<=20);
+      const t=co.reduce((a,b)=>a+b,0);if(t>=1){out.push({from:ds[0],to:ds[1]||ds[0],t:'NN',co:vn(+t.toFixed(3)),sal:0});continue}
+      skip++;continue}
+    out.push({from:ds[0],to:ds[1]||ds[0],t:'DN',sal:Math.max(...nums)});
+  }
+  $('pasteMsg').style.color='';
+  if(!out.length){$('pasteMsg').textContent='Không tìm thấy dòng nào có tháng/năm và mức lương.';return}
+  undo=JSON.parse(JSON.stringify(st.pers));st.pers=out;st.sample=false;
+  $('pasteMsg').style.color='var(--green)';$('pasteMsg').textContent=`Đã đọc ${out.length} giai đoạn${skip?`, bỏ qua ${skip} dòng không có mức lương`:''}. Kiểm tra lại từng dòng.`;
+  renderPers();render();
+});
+$('copy').addEventListener('click',async()=>{
+  const r=compute(),L=[['Năm','Loại lương','Số tháng đóng','Tháng tính BQ','Tổng lương tính BQ','Hệ số','Sau điều chỉnh'].join('\t')];
+  r.rows.forEach(x=>L.push([x.y,x.nn?'Nhà nước':'Doanh nghiệp',x.m,x.u,Math.round(x.sum),x.mtcOnly?'Theo MTC':vn(x.h),Math.round(x.adj)].join('\t')));
+  const E6=['','','','',''];L.push(['Cộng','',r.M,r.win+r.TDN,Math.round(r.S),'',Math.round(r.SA)].join('\t'),['Mức bình quân',...E6,Math.round(r.avg)].join('\t'),
+    ['Tỷ lệ hưởng',...E6,pct(r.fRate)].join('\t'),['Lương hưu hằng tháng',...E6,r.pension].join('\t'),['BHXH một lần',...E6,r.once].join('\t'));
+  const txt=L.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('toast').textContent='Đã sao chép — dán vào Excel.'}
+  catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();
+    $('toast').textContent=ok?'Đã sao chép — dán vào Excel.':'Trình duyệt chặn sao chép.'}
+  setTimeout(()=>$('toast').textContent='',3000);
+});
+renderConds();renderPers();render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
